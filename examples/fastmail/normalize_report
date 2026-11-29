@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Normalize the known Fastmail projection fields under the package contract."""
+
+from __future__ import annotations
+
+import base64
+import json
+import sys
+from collections.abc import Mapping
+
+from dynamic_agent_examples.fastmail.report import (
+    FastmailTriageReportError,
+    normalize_fastmail_triage_report,
+)
+
+
+def main() -> int:
+    raw = sys.stdin.read()
+    try:
+        parsed = json.loads(raw)
+        normalized = normalize_fastmail_triage_report(raw)
+    except (FastmailTriageReportError, json.JSONDecodeError, TypeError) as error:
+        raise SystemExit("Fastmail terminal report is invalid") from error
+    removed_fields = any(
+        isinstance(item, Mapping)
+        and {"sender", "received_at", "preview"}.intersection(item)
+        for item in parsed.get("items", ())
+    )
+    output = json.dumps(
+        normalized,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
+    envelope = {
+        "status": "accepted",
+        "output_base64": base64.b64encode(output).decode("ascii"),
+        "repair_report": {
+            "category": "projection_fields_removed" if removed_fields else "none"
+        },
+    }
+    sys.stdout.write(json.dumps(envelope, separators=(",", ":")) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

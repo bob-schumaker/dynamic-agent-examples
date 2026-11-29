@@ -180,3 +180,23 @@ expected missing-directory failure. The package's declared DAR minimum is
 0.2.1; package identity and bytes remain unchanged. Runnable acceptance is
 pending the approved host contracts and compatible local DAR wheel. No live
 model, MCP, or Fastmail calls were made for this transfer.
+
+## Examples-owned implementation transfer (2026-11-29)
+
+The task-specific MCP binding, pinned Qwen configuration, live-probe boundary,
+and support-probe command are now in `src/dynamic_agent_examples/fastmail/` and
+`scripts/run_fastmail_support_probe.py`. The extracted fake-only tests and
+existing report/package tests passed from locally built and installed DAR
+0.1.21 and examples 0.1.0 wheels: the complete examples suite passed 63 tests,
+with one pytest-parallel warning.
+The package import paths resolved from installed `site-packages`.
+
+`examples/fastmail/normalize_report` emits DAR's bounded terminal-processor
+envelope and removes only the known projection fields; subprocess tests cover
+both accepted normalization and rejection of unknown fields. It is not part of
+the accepted v4 package, whose manifest and payload remain unchanged. A new
+revision must be finalized through DAR's package authoring path. The v4
+manifest requires DAR 0.2.1, which the current examples requirement
+`>=0.1.21,<0.2.0` excludes; runtime acceptance remains open until a compatible
+local DAR wheel and dependency range are available. No live model, MCP, or
+Fastmail calls were made.

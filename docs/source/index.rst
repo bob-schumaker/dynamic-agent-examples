@@ -28,3 +28,14 @@ fake dispatch and do not run the live probe.
 
 The manual probe requires ``DAR_RUN_FLOORPLAN_MPS_COMPLETION_PROBE=1`` and a
 separate operator authorization reference. Ordinary CI never sets that opt-in.
+
+Fastmail inbox triage
+---------------------
+
+The accepted v4 workflow package is preserved under
+``examples/fastmail-inbox-triage-qwen-v4/``. Its task-specific bindings,
+support probe, and report processor live in the examples package. The
+``fastmail-support-probe`` command is explicitly opt-in; fake-only tests do
+not open a model or MCP connection. The accepted v4 package requires DAR 0.2.1.
+A distinct package revision must be finalized and verified before its
+Fastmail-specific dispatch is removed from DAR.

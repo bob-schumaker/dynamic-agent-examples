@@ -9,6 +9,9 @@ dynamic = ["dependencies", "requires-python"]
 [project.optional-dependencies]
 adapters = ["dynamic-agent-adapters>=0.1.0,<0.2.0"]
 
+[project.scripts]
+fastmail-support-probe = "dynamic_agent_examples.fastmail.support_probe:main"
+
 [tool.poetry]
 packages = [{include = "dynamic_agent_examples", from = "src"}]
 

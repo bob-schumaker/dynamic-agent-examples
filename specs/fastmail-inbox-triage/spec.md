@@ -8,7 +8,7 @@
 - Status: implemented and accepted through v4
 - Version: `0.1.0`
 - Date: 2026-09-02
-- Owner: dynamic-agent-runner
+- Owner: dynamic-agent-examples
 - Discovery: [`discovery.md`](discovery.md)
 - Decision record: [`decision-log.md`](decision-log.md)
 - Prerequisites:
