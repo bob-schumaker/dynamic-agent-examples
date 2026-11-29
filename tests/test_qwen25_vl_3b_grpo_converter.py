@@ -25,8 +25,8 @@ class FakeImage:
 
 def _converter_type() -> type[object]:
     path = (
-        Path(__file__).parent
-        / "fixtures/natural-language-workflow-authoring/floorplan-svg/assets"
+        Path(__file__).resolve().parents[1]
+        / "examples/floorplan-svg/assets"
         / "qwen25_vl_3b_grpo_converter.py"
     )
     spec = importlib.util.spec_from_file_location("floorplan_converter", path)
@@ -141,10 +141,7 @@ def test_qwen_converter_replays_the_initial_image_for_continuation() -> None:
 
 def test_floorplan_package_sets_the_qwen_generation_ceiling() -> None:
     package = (
-        Path(__file__).resolve().parent
-        / "fixtures"
-        / "natural-language-workflow-authoring"
-        / "floorplan-svg"
+        Path(__file__).resolve().parents[1] / "examples" / "floorplan-svg"
     )
 
     workflow = load_agent_package_workflow(str(package))

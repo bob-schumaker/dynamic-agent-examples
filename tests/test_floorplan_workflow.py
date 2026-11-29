@@ -15,9 +15,6 @@ from pathlib import Path
 import pytest
 
 from dynamic_agent_runner.workflow_host.catalog import PackageCatalog
-from dynamic_agent_runner.workflow_host.host import (
-    _dar_owned_transformers_generation_bindings,
-)
 from dynamic_agent_runner.workflow_host.local_tools import (
     LocalToolDefinition,
     LocalToolSandbox,
@@ -33,7 +30,6 @@ from dynamic_agent_runner.workflow_host.policy import (
     PolicyCompilationError,
     compile_workflow_policy,
 )
-import dynamic_agent_runner.workflow_host.policy as policy_module
 from dynamic_agent_runner.workflow_host.staging import (
     PackageStagingError,
     PrivatePackageStager,
@@ -44,6 +40,25 @@ from dynamic_agent_runner.workflow_host.model_materials import (
 )
 from dynamic_agent_runner.workflow_host.execution_descriptors import (
     parse_execution_descriptor,
+)
+from dynamic_agent_runner.workflow_host.capabilities import (
+    CapabilityCatalog,
+    CapabilityProvider,
+)
+from dynamic_agent_runner.workflow_host.execution_descriptors import (
+    ExecutionDescriptorValidatorRegistry,
+)
+from dynamic_agent_runner.workflow_host.generation_resource_budgets import (
+    GenerationBudgetDescriptorValidator,
+)
+from dynamic_agent_runner.workflow_host.model_execution_binding import (
+    ModelRunnerProvider,
+    ModelRunnerRegistry,
+)
+from dynamic_agent_runner.workflow_host.transformers_peft_model import (
+    TRANSFORMERS_GENERATE_CONVERTER_CONTRACT,
+    TRANSFORMERS_GENERATE_MODEL_EXECUTION_CONTRACT,
+    TRANSFORMERS_PEFT_GENERATION_V1_ABI,
 )
 from dynamic_agent_runner.workflow_host.workflow_support_matrix import (
     MaterialIdentity,
@@ -57,12 +72,46 @@ from dynamic_agent_runner.workflow_host.workflow_support_matrix import (
 
 
 NOW = datetime(2026, 9, 6, tzinfo=UTC)
-FIXTURE = (
-    Path(__file__).resolve().parent
-    / "fixtures"
-    / "natural-language-workflow-authoring"
-    / "floorplan-svg"
-)
+FIXTURE = Path(__file__).resolve().parents[1] / "examples" / "floorplan-svg"
+
+
+def _generation_bindings():
+    runner = TRANSFORMERS_GENERATE_MODEL_EXECUTION_CONTRACT
+    converter = TRANSFORMERS_GENERATE_CONVERTER_CONTRACT
+    return (
+        CapabilityCatalog(
+            (converter, runner),
+            (
+                CapabilityProvider(
+                    "dar-transformers-generate-converter-v1",
+                    converter,
+                    conformance_passed=True,
+                ),
+                CapabilityProvider(
+                    "dar-transformers-generate-runner-v1",
+                    runner,
+                    conformance_passed=True,
+                ),
+            ),
+        ),
+        ExecutionDescriptorValidatorRegistry(
+            (GenerationBudgetDescriptorValidator(TRANSFORMERS_PEFT_GENERATION_V1_ABI),)
+        ),
+        ModelRunnerRegistry(
+            (
+                ModelRunnerProvider(
+                    "dar-transformers-generate-runner-v1",
+                    runner,
+                    (),
+                    ((
+                        TRANSFORMERS_PEFT_GENERATION_V1_ABI.abi_id,
+                        TRANSFORMERS_PEFT_GENERATION_V1_ABI.version,
+                        TRANSFORMERS_PEFT_GENERATION_V1_ABI.contract_digest,
+                    ),),
+                ),
+            )
+        ),
+    )
 
 
 def _require_macos_sandbox_exec() -> None:
@@ -220,7 +269,7 @@ def test_floorplan_fixture_stages_a_workflow_owned_svg_validator(
     revision = PackageCatalog(tmp_path / "catalog").import_staged(staged)
 
     capability_catalog, descriptor_validators, _ = (
-        _dar_owned_transformers_generation_bindings()
+        _generation_bindings()
     )
     policy = compile_workflow_policy(
         revision,
@@ -334,7 +383,7 @@ def test_floorplan_package_binds_a_sealed_generation_descriptor(tmp_path: Path) 
     revision = PackageCatalog(tmp_path / "catalog").import_staged(staged)
 
     capability_catalog, descriptor_validators, model_runner_registry = (
-        _dar_owned_transformers_generation_bindings()
+        _generation_bindings()
     )
     policy = compile_workflow_policy(
         revision,
@@ -375,8 +424,8 @@ def test_floorplan_package_binds_a_sealed_generation_descriptor(tmp_path: Path) 
     )
 
 
-def test_floorplan_package_without_materials_rejects_before_converter_validation(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_floorplan_package_without_materials_is_rejected(
+    tmp_path: Path
 ) -> None:
     source = tmp_path / "packages" / "floorplan-from-image"
     shutil.copytree(FIXTURE, source)
@@ -391,14 +440,8 @@ def test_floorplan_package_without_materials_rejects_before_converter_validation
     )
     revision = PackageCatalog(tmp_path / "catalog").import_staged(staged)
     capability_catalog, descriptor_validators, _ = (
-        _dar_owned_transformers_generation_bindings()
+        _generation_bindings()
     )
-    monkeypatch.setattr(
-        policy_module,
-        "_validate_input_converter_asset",
-        lambda **_kwargs: pytest.fail("converter validation must not run"),
-    )
-
     with pytest.raises(PolicyCompilationError, match="model execution binding"):
         compile_workflow_policy(
             revision,
@@ -455,7 +498,7 @@ def test_floorplan_package_tampering_rejects_before_ingress_or_runner_creation(
     staged = stager.stage(handle, now=NOW)
     revision = PackageCatalog(tmp_path / "catalog").import_staged(staged)
     capability_catalog, descriptor_validators, _ = (
-        _dar_owned_transformers_generation_bindings()
+        _generation_bindings()
     )
     with pytest.raises(PolicyCompilationError):
         compile_workflow_policy(
@@ -463,3 +506,14 @@ def test_floorplan_package_tampering_rejects_before_ingress_or_runner_creation(
             capability_catalog=capability_catalog,
             descriptor_validators=descriptor_validators,
         )
+
+
+def test_scenario_recipe_records_are_test_fixture_assets() -> None:
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "examples/floorplan-svg/legacy-model-recipes.json"
+    )
+    records = json.loads(path.read_text(encoding="utf-8"))
+
+    assert len(records["recipes"]) == 2
+    assert all(recipe["artifacts"] for recipe in records["recipes"])

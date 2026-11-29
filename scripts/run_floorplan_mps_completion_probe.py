@@ -10,7 +10,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from dynamic_agent_runner.workflow_host.floorplan_mps_completion_probe import (
+from dynamic_agent_examples.floorplan.probe import (
     FloorplanMpsCompletionEvidence,
     FloorplanMpsCompletionProbeError,
     FloorplanMpsCompletionProbeRequest,

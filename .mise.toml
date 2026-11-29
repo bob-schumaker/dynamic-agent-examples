@@ -1,0 +1,9 @@
+[tools]
+python = "3.13"
+"pipx:poetry" = "2.5.2"
+
+[env]
+POETRY_VIRTUALENVS_IN_PROJECT = "true"
+
+[tasks.project-update]
+run = "poetry update --with dev --with docs"

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from dynamic_agent_runner.workflow_host.floorplan_mps_completion_probe import (
+from dynamic_agent_examples.floorplan.probe import (
     FloorplanMpsCompletionEvidence,
     FloorplanMpsCompletionProbeError,
     FloorplanMpsCompletionProbeRequest,
@@ -18,15 +18,31 @@ from dynamic_agent_runner.workflow_host.floorplan_mps_completion_probe import (
     run_floorplan_mps_completion_probe,
 )
 from dynamic_agent_runner.workflow_host.catalog import PackageCatalog
-from dynamic_agent_runner.workflow_host.host import (
-    _dar_owned_transformers_generation_bindings,
-)
 from dynamic_agent_runner.workflow_host.package_sources import (
     PackageSourceSelectionPolicy,
 )
 from dynamic_agent_runner.workflow_host.policy import compile_workflow_policy
 from dynamic_agent_runner.workflow_host.staging import PrivatePackageStager
 from dynamic_agent_runner.workflow_host.state import PrivateStateStore
+from dynamic_agent_runner.workflow_host.capabilities import (
+    CapabilityCatalog,
+    CapabilityProvider,
+)
+from dynamic_agent_runner.workflow_host.execution_descriptors import (
+    ExecutionDescriptorValidatorRegistry,
+)
+from dynamic_agent_runner.workflow_host.generation_resource_budgets import (
+    GenerationBudgetDescriptorValidator,
+)
+from dynamic_agent_runner.workflow_host.model_execution_binding import (
+    ModelRunnerProvider,
+    ModelRunnerRegistry,
+)
+from dynamic_agent_runner.workflow_host.transformers_peft_model import (
+    TRANSFORMERS_GENERATE_CONVERTER_CONTRACT,
+    TRANSFORMERS_GENERATE_MODEL_EXECUTION_CONTRACT,
+    TRANSFORMERS_PEFT_GENERATION_V1_ABI,
+)
 from dynamic_agent_runner.workflow_host.workflow_support_matrix import (
     MaterialIdentity,
     WorkflowSupportCandidate,
@@ -34,12 +50,7 @@ from dynamic_agent_runner.workflow_host.workflow_support_matrix import (
 )
 
 
-_FIXTURE = (
-    Path(__file__).resolve().parent
-    / "fixtures"
-    / "natural-language-workflow-authoring"
-    / "floorplan-svg"
-)
+_FIXTURE = Path(__file__).resolve().parents[1] / "examples" / "floorplan-svg"
 
 
 _MATERIAL = MaterialIdentity(
@@ -54,6 +65,45 @@ _MATERIAL = MaterialIdentity(
         "terminal_svg_validator": "f" * 64,
     },
 )
+
+
+def _generation_bindings():
+    runner = TRANSFORMERS_GENERATE_MODEL_EXECUTION_CONTRACT
+    converter = TRANSFORMERS_GENERATE_CONVERTER_CONTRACT
+    return (
+        CapabilityCatalog(
+            (converter, runner),
+            (
+                CapabilityProvider(
+                    "dar-transformers-generate-converter-v1",
+                    converter,
+                    conformance_passed=True,
+                ),
+                CapabilityProvider(
+                    "dar-transformers-generate-runner-v1",
+                    runner,
+                    conformance_passed=True,
+                ),
+            ),
+        ),
+        ExecutionDescriptorValidatorRegistry(
+            (GenerationBudgetDescriptorValidator(TRANSFORMERS_PEFT_GENERATION_V1_ABI),)
+        ),
+        ModelRunnerRegistry(
+            (
+                ModelRunnerProvider(
+                    "dar-transformers-generate-runner-v1",
+                    runner,
+                    (),
+                    ((
+                        TRANSFORMERS_PEFT_GENERATION_V1_ABI.abi_id,
+                        TRANSFORMERS_PEFT_GENERATION_V1_ABI.version,
+                        TRANSFORMERS_PEFT_GENERATION_V1_ABI.contract_digest,
+                    ),),
+                ),
+            )
+        ),
+    )
 
 
 def _profile() -> WorkflowSupportProfile:
@@ -118,7 +168,7 @@ def test_floorplan_profile_derives_all_sealed_output_assets(tmp_path: Path) -> N
     )
     revision = PackageCatalog(tmp_path / "catalog").import_staged(staged)
     capability_catalog, descriptor_validators, _ = (
-        _dar_owned_transformers_generation_bindings()
+        _generation_bindings()
     )
     policy = compile_workflow_policy(
         revision,
