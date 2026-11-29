@@ -9,12 +9,19 @@ import pytest
 
 
 _SCRIPT = Path(__file__).parents[1] / "scripts" / "check_repo_scaffold.py"
-_COMMANDS = (
+_README_COMMANDS = (
     "poetry install --with dev --with docs",
     "poetry build",
     "poetry run pytest -q",
     "poetry run ruff check src tests",
     "make -C docs html",
+)
+_CI_COMMANDS = (
+    "poetry build --format wheel",
+    "python -m pytest -q",
+    "ruff check src tests",
+    "python scripts/build_docs.py",
+    "sphinx-build -W -b html",
 )
 
 
@@ -47,7 +54,7 @@ build-backend = "poetry.core.masonry.api"
 ''',
         "poetry.lock": "# fixture lockfile\n",
         ".mise.toml": '[tools]\npython = "3.14.6"\n',
-        "README.md": "\n".join(_COMMANDS),
+        "README.md": "\n".join(_README_COMMANDS),
         f"src/{name.replace('-', '_')}/__init__.py": "",
         "tests/test_package.py": "",
         "scripts/check_repo_scaffold.py": "",
@@ -55,7 +62,7 @@ build-backend = "poetry.core.masonry.api"
         "docs/source/index.rst": "Documentation\n=============\n",
         "docs/source/conf.py": "",
         "docs/Makefile": "html:\n\tpoetry run sphinx-build -M html source build\n",
-        ".github/workflows/ci.yml": "\n".join(_COMMANDS),
+        ".github/workflows/ci.yml": "\n".join(_CI_COMMANDS),
     }
     for relative, content in files.items():
         path = root / relative

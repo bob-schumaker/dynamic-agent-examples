@@ -10,12 +10,19 @@ import re
 import tomllib
 
 
-_COMMANDS = (
+_README_COMMANDS = (
     "poetry install --with dev --with docs",
     "poetry build",
     "poetry run pytest -q",
     "poetry run ruff check src tests",
     "make -C docs html",
+)
+_CI_COMMANDS = (
+    "poetry build --format wheel",
+    "python -m pytest -q",
+    "ruff check src tests",
+    "python scripts/build_docs.py",
+    "sphinx-build -W -b html",
 )
 _REQUIRED_FILES = (
     "pyproject.toml",
@@ -62,9 +69,10 @@ def check_repository(root: Path, *, staging: bool = False) -> list[str]:
         text = "\n".join(
             path.read_text(encoding="utf-8") for path in paths if path.is_file()
         )
+        commands = _README_COMMANDS if label == "README.md" else _CI_COMMANDS
         errors.extend(
             f"{label} missing lifecycle command: {command}"
-            for command in _COMMANDS
+            for command in commands
             if command not in text
         )
     metadata_path = root / "pyproject.toml"

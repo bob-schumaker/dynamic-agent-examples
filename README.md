@@ -36,6 +36,11 @@ services.
 This package follows semantic versioning. Adapter integrations are an optional
 extra and examples declare their supported DAR/adapter ranges.
 
+CI checks the wheel against the active DAR `develop` and adapters `main`
+branches while those APIs are in flux. Package metadata retains version
+ranges. To attach a release wheel, push a `v<version>` tag matching
+`pyproject.toml` after the CI matrix passes.
+
 ## Floorplan SVG workflow
 
 The floorplan package and its renderer, material lock, converter, and task tools
