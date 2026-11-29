@@ -18,7 +18,7 @@ _README_COMMANDS = (
     "make -C docs html",
 )
 _CI_COMMANDS = (
-    "poetry build --format wheel",
+    "python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .",
     "python -m pytest -q",
     "ruff check src tests",
     "python scripts/build_docs.py",

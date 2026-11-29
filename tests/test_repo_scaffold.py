@@ -17,7 +17,7 @@ _README_COMMANDS = (
     "make -C docs html",
 )
 _CI_COMMANDS = (
-    "poetry build --format wheel",
+    "python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .",
     "python -m pytest -q",
     "ruff check src tests",
     "python scripts/build_docs.py",
@@ -97,8 +97,9 @@ def test_missing_lifecycle_command_fails(
 ) -> None:
     _scaffold(tmp_path)
     path = tmp_path / location
-    path.write_text(path.read_text().replace("poetry build", ""), encoding="utf-8")
-    assert any("poetry build" in error for error in checker.check_repository(tmp_path))
+    command = "poetry build" if location == "README.md" else _CI_COMMANDS[0]
+    path.write_text(path.read_text().replace(command, ""), encoding="utf-8")
+    assert any(command in error for error in checker.check_repository(tmp_path))
 
 
 @pytest.mark.parametrize(
