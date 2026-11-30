@@ -6,6 +6,8 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
+
 from dynamic_agent_runner import create_host_tool_registry
 from dynamic_agent_runner.workflow_host.connections import MCPConnectionControlPlane
 from dynamic_agent_runner.workflow_host.descriptor import (
@@ -26,6 +28,8 @@ from dynamic_agent_runner.workflow_host.profiles import LocalModelProfileControl
 from dynamic_agent_runner.workflow_host.state import PrivateStateStore
 
 from dynamic_agent_examples.fastmail.binding import (
+    FastmailTriageBindingError,
+    create_fastmail_triage_semantic_mcp_binding,
     create_fastmail_triage_search_binding,
     default_fastmail_triage_query,
     project_fastmail_triage_result,
@@ -172,6 +176,46 @@ def test_fastmail_triage_binding_owns_query_constraints_and_result_projection(
             {"query": "is:unread after:2026-09-04", "limit": 5},
         )
     ]
+
+
+def test_fastmail_semantic_mcp_binding_builds_fixed_query_and_projects_results() -> None:
+    semantic = create_fastmail_triage_semantic_mcp_binding()
+    invocation_time = datetime(2026, 9, 5, tzinfo=UTC)
+
+    arguments = semantic.build_remote_arguments({}, invocation_time)
+    result = semantic.project_result(
+        {
+            "structuredContent": {
+                "results": [
+                    {
+                        "id": "message-1",
+                        "subject": "Schedule",
+                        "from": "sender@example.invalid",
+                        "receivedAt": "2026-09-05T00:00:00Z",
+                        "preview": "Can we meet?",
+                        "attachment": "private data",
+                    }
+                ]
+            }
+        }
+    )
+
+    assert semantic.workflow_tool_id == "search_email"
+    assert semantic.remote_tool_name == "search_email"
+    assert arguments == {"query": "is:unread after:2026-09-04", "limit": 5}
+    assert result == {
+        "items": [
+            {
+                "message_reference": "message-1",
+                "subject": "Schedule",
+                "sender": "sender@example.invalid",
+                "received_at": "2026-09-05T00:00:00Z",
+                "preview": "Can we meet?",
+            }
+        ]
+    }
+    with pytest.raises(FastmailTriageBindingError, match="does not accept arguments"):
+        semantic.build_remote_arguments({"query": "unread"}, invocation_time)
 
 
 def test_fastmail_triage_binding_keeps_hostile_mail_content_out_of_authority(

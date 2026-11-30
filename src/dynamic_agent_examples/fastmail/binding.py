@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from dynamic_agent_runner import HostToolBinding
+from dynamic_agent_runner.workflow_host.mcp_tools import SemanticMCPToolBinding
 from dynamic_agent_runner.workflow_host.mcp_binding import (
     MCPWorkflowCapabilityBindingControlPlane,
     MCPWorkflowCapabilityBindingError,
@@ -92,6 +93,53 @@ def project_fastmail_triage_result(
                 item[output_name] = value_at_field
         items.append(item)
     return {"items": items}
+
+
+def create_fastmail_triage_semantic_mcp_binding() -> SemanticMCPToolBinding:
+    """Register Fastmail's bounded transformation by workflow tool identity."""
+
+    def build_remote_arguments(
+        arguments: Mapping[str, object], invocation_time: datetime
+    ) -> Mapping[str, object]:
+        if arguments:
+            raise FastmailTriageBindingError(
+                "search_email does not accept arguments"
+            )
+        return default_fastmail_triage_query(invocation_time).arguments
+
+    return SemanticMCPToolBinding(
+        workflow_tool_id="search_email",
+        remote_tool_name="search_email",
+        model_input_schema={
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
+        model_output_schema={
+            "type": "object",
+            "required": ["items"],
+            "additionalProperties": False,
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["message_reference"],
+                        "additionalProperties": False,
+                        "properties": {
+                            "message_reference": {"type": "string"},
+                            "subject": {"type": "string"},
+                            "sender": {"type": "string"},
+                            "received_at": {"type": "string"},
+                            "preview": {"type": "string"},
+                        },
+                    },
+                }
+            },
+        },
+        build_remote_arguments=build_remote_arguments,
+        project_result=project_fastmail_triage_result,
+    )
 
 
 def create_fastmail_triage_search_binding(
