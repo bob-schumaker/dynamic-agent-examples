@@ -1,0 +1,4 @@
+flowchart TD
+    request[Owner triage request] --> search[One host-bound unread search]
+    search --> normalize[Package-declared report normalizer]
+    normalize --> report[Bounded JSON triage report]
