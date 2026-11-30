@@ -113,6 +113,9 @@ def test_fastmail_qwen_v6_binds_the_generic_gguf_pattern() -> None:
 
     assert manifest["package_id"] == "fastmail-inbox-triage-qwen-v6"
     assert manifest["content_digest"] != _SUCCESSOR_DIGEST
+    assert manifest["capability_requirements_digest"] == descriptor[
+        "capability_requirements"
+    ]["capability_requirements_digest"]
     entries = manifest["files"]
     paths = {entry["path"] for entry in entries}
     assert paths == _FILES | {"tools/normalize_report", "model-materials.json"}
