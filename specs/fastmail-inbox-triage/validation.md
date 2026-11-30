@@ -15,7 +15,7 @@ receipt below records a contract-valid `needs_review` terminal report.
 | Requirement | Evidence | Status |
 | --- | --- | --- |
 | FR-001 host current surface | `test_dar_authoring_mcp_tools.py` fake reviewed-surface binding | passed; no live surface |
-| FR-002 exact Qwen binding | `test_fastmail_triage_model.py`, `test_local_models.py`; T003 local-only probe | passed; local-only synthetic probe recorded below |
+| FR-002 exact Qwen binding | `test_fastmail_package.py`; DAR model-composition T3.3/T4.2 installed-wheel evidence | passed; v6 uses DAR's generic single-GGUF pattern and exact host-bound material |
 | FR-003 bounded read transaction | `test_executor.py`, `test_dar_authoring_mcp_tools.py` | passed; no Fastmail dispatch |
 | FR-004 validated report | `test_fastmail_triage_report.py`, `test_dar_authoring_runner.py` | parser and Fastmail host-boundary regressions passed |
 | FR-005 hostile data boundary | T004 adversarial projection tests | passed; fake-only |
@@ -200,3 +200,24 @@ manifest requires DAR 0.2.1, which the current examples requirement
 `>=0.1.21,<0.2.0` excludes; runtime acceptance remains open until a compatible
 local DAR wheel and dependency range are available. No live model, MCP, or
 Fastmail calls were made.
+
+## Compatible successor runtime acceptance (2026-11-30)
+
+Accepted v4 remains byte-for-byte unchanged. The DAR-authorized v5 successor
+`fastmail-inbox-triage-qwen-v5` pins DAR 0.1.21 and completed one bounded
+read-only host run against the reviewed `search_email` binding. The redacted
+receipt records `completed`, a complete previous-24-hour report with five
+matched items, no truncation, and no warnings. Its package digest is
+`6e354a21a3feb385fdcc8ae91a1b6604c0075fd94adbd4235e2c71dadd53491e`.
+
+The generic v6 successor was finalized through DAR host authoring with the
+generic `llama-cpp-single-gguf-v1` capability and the examples-owned semantic
+MCP binding. Its package digest is
+`16db839450dbfaff4201924f080b7da6e11cb6c3ef1e9997a43ee97d21e2d72f`; its
+manifest binds capability requirements with digest
+`6d98d4c130f921b79cb723b9c9dc661a7b125573aa53e6f35b39271a5f4eb88b`. Package
+integrity and offline acceptance pass. One bounded read-only host-runtime run
+completed; the terminal exposed only the normalized `message` field. No raw
+mailbox content or credential data is retained in this receipt. These v5/v6
+acceptances supersede the earlier transfer notes that described runtime
+acceptance as pending.

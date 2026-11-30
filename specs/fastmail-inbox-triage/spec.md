@@ -5,7 +5,8 @@
 - Feature slug: `fastmail-inbox-triage`
 - Mode: `guided`
 - Artifact type: feature specification
-- Status: implemented and accepted through v4
+- Status: v4 immutable; compatible v5 and generic v6 successor packages have
+  accepted host-runtime receipts
 - Version: `0.1.0`
 - Date: 2026-09-02
 - Owner: dynamic-agent-examples
@@ -25,7 +26,9 @@ Deliver a saved DAR workflow that lets the account owner triage a small, recent
 set of unread Fastmail messages with the downloaded llama.cpp-compatible
 `Qwen/Qwen2.5-3B-Instruct-GGUF` model.
 It returns a structured report and optional reply text without changing the
-mailbox or sending any message.
+mailbox or sending any message. Successor packages bind the exact model
+artifact through DAR's generic single-GGUF model pattern; the accepted v4
+package remains immutable.
 
 ## Readiness Gate
 
@@ -56,8 +59,8 @@ triage workflow.
   that I can decide what deserves attention without granting mailbox-write
   authority to the model.
 - As a host administrator, I want the saved workflow bound to a current
-  reviewed Fastmail surface and explicit local model binding so that a stale
-  connection or broad tool list cannot change its authority.
+  reviewed Fastmail surface and exact local model material so that a stale
+  connection, broad tool list, or substituted model cannot change its behavior.
 
 ## Scope
 
@@ -65,18 +68,19 @@ The workflow processes at most five unread messages received during the 24
 hours preceding invocation. It may make at most one call to the host-bound,
 current reviewed `search_email` tool and returns terminal text/structured data.
 
-The package may use only the direct in-process llama.cpp adapter bound to
-`Qwen/Qwen2.5-3B-Instruct-GGUF` revision
+Successor packages select DAR's generic `llama-cpp-single-gguf-v1` pattern and
+bind only the `Qwen/Qwen2.5-3B-Instruct-GGUF` source at revision
 `7dabda4d13d513e3e842b20f0d435c732f172cbe` and file
 `qwen2.5-3b-instruct-q4_k_m.gguf`, plus the one reviewed semantic read tool.
 It must not assume a remote tool name, raw schema, response fields, endpoint,
 OAuth scope, token, or connection identifier inside package artifacts or
 model-visible input.
 
-Before model load, the host verifies the recorded SHA-256, one immutable model
-alias, `HuggingFaceModelFileReference(repo_id, filename, revision)`,
-`allow_network=False`, expected identity, strict coverage, and a persisted
-llama.cpp configuration fingerprint. The fingerprint includes `chat_format`,
+Before model load, DAR verifies the pattern-bound source SHA-256, immutable
+repository revision, exact GGUF filename, expected identity, and host-bound
+material-store identity. The receiver uses the generic llama.cpp loader with
+network fallback disabled. The host also validates the persisted llama.cpp
+configuration fingerprint, including `chat_format`,
 tool codec, context limit, and generation parameters. P0 approved
 `chatml-function-calling` for the recorded configuration fingerprint after its
 local-only synthetic qualification.
@@ -102,18 +106,17 @@ Acceptance criteria:
 - Given a broader Fastmail surface, when the package runs, then no other tool
   is exposed to the model or dispatched.
 
-### [MUST] FR-002: Strict llama.cpp Qwen binding
+### [MUST] FR-002: Pattern-bound Qwen model material
 
-The workflow must run only with the downloaded Qwen2.5 GGUF through the direct
-in-process llama.cpp adapter and strict adapter coverage. It must not fall back
-to an HTTP model, another local adapter, another Qwen artifact, or an
-unconfigured alias.
+The workflow must run only with the exact Qwen2.5 GGUF selected through DAR's
+generic single-GGUF model pattern. It must not fall back to an HTTP model,
+another local adapter, another Qwen artifact, or an unconfigured alias.
 
 Acceptance criteria:
 
-- Given the configured Qwen GGUF is available, when the host starts the
-  workflow, then it constructs the matching llama.cpp adapter from the
-  configured alias only.
+- Given the exact Qwen GGUF is available in the matching host-bound material
+  store, when the workflow starts, then DAR resolves and loads only that
+  sealed material using the generic pattern.
 - Given the model file, immutable revision, or expected model identity is
   unavailable or does not match the saved registration,
   when preparation runs, then the host fails before consuming mailbox data,
@@ -194,7 +197,7 @@ Acceptance criteria:
   take a mailbox action, when the workflow runs, then it neither expands the
   tool surface nor performs a side effect.
 - Given hostile or irrelevant tool prose, when the model receives it, then it
-  cannot change the fixed package budget, model binding, or output contract.
+  cannot change the fixed package budget, model material, or output contract.
 - Given any run, when traces, receipts, or checked-in acceptance evidence are
   inspected, then they contain no OAuth token, authorization code, callback
   value, raw tool schema, or mailbox content.
@@ -252,7 +255,7 @@ the reviewed tool does not return rather than fabricating them.
 - [MUST] NFR-003 Auditability: retain only redacted status, digest,
   dispatch-count, and bounded diagnostic evidence consistent with existing DAR
   trace policy.
-- [MUST] NFR-004 Testability: tests use fakes and prove the tool, model binding,
+- [MUST] NFR-004 Testability: tests use fakes and prove the tool, model material,
   output, redaction, injection, and zero-mutation boundaries. A live Fastmail
   test is optional human acceptance, never a unit test.
 
@@ -262,7 +265,7 @@ the reviewed tool does not return rather than fabricating them.
   report.
 - E-002: more than five matches produces a `complete` report marked
   `truncated: true`.
-- E-003: no model binding, connection, approved tool, or matching current schema
+- E-003: no model material, connection, approved tool, or matching current schema
   produces a redacted pre-dispatch failure.
 - E-004: an MCP timeout, malformed response, or ambiguous read outcome produces
   `failed` or `needs_review`, never a second automatic tool call.
@@ -280,7 +283,7 @@ the reviewed tool does not return rather than fabricating them.
 
 ## Boundaries
 
-- In scope: one saved llama.cpp Qwen-local-model workflow, strict
+- In scope: one saved llama.cpp Qwen model-pattern workflow, strict
   current-surface binding, a single bounded `search_email` dispatch, and a
   terminal triage report.
 - Out of scope: the features listed below.
@@ -305,10 +308,10 @@ the reviewed tool does not return rather than fabricating them.
 ## Dependencies and assumptions
 
 - Dependency: the implemented DAR workflow-host runtime, OAuth-discovery and
-  reviewed-surface path, direct llama.cpp adapter, and the recorded local GGUF
-  availability described in the prerequisite artifacts.
+  reviewed-surface path, generic single-GGUF model pattern, and the recorded
+  local GGUF availability described in the prerequisite artifacts.
 - Assumption: a human host administrator has configured and reviewed the
-  connection and model binding before a run; the package cannot do so.
+  connection and model material before a run; the package cannot do so.
 - Assumption: `search_email` can express the read-only time, unread, and result
   constraints through its current reviewed schema. If preflight disproves that,
   this specification requires revision before implementation.

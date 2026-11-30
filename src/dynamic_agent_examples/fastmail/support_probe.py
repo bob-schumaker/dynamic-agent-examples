@@ -24,9 +24,6 @@ from dynamic_agent_runner.workflow_host.host import (
     LocalWorkflowHost,
     inspect_saved_workflow,
 )
-from dynamic_agent_examples.fastmail.model import (
-    FASTMAIL_TRIAGE_LLAMA_CPP_ADAPTER_ID,
-)
 from dynamic_agent_runner.workflow_host.workflow_support_matrix import (
     MaterialIdentity,
     WorkflowSupportCandidate,
@@ -111,7 +108,7 @@ def _request_from_inspection(arguments: argparse.Namespace) -> FastmailLiveProbe
             or registration.revision_digest != policy.revision_digest
             or registration.policy_digest != policy.policy_digest
             or registration.mcp_binding_id is None
-            or configured_profile.adapter_id != FASTMAIL_TRIAGE_LLAMA_CPP_ADAPTER_ID
+            or configured_profile.adapter_id != "dar-pattern:llama-cpp-single-gguf-v1"
             or len(policy.declared_tools) != 1
             or policy.declared_tools[0].tool_id != "search_email"
             or policy.declared_tools[0].side_effect != "read"

@@ -44,21 +44,18 @@ ranges. To attach a release wheel, push a `v<version>` tag matching
 ## Fastmail inbox triage
 
 The accepted v4 workflow package is preserved byte-for-byte under
-`examples/fastmail-inbox-triage-qwen-v4/`. Fastmail-specific host binding,
-model binding, support-probe logic, and report validation live in
+`examples/fastmail-inbox-triage-qwen-v4/`. Fastmail-specific semantic host
+binding, support-probe logic, and report validation live in
 `src/dynamic_agent_examples/fastmail/`. The offline support command is
 `fastmail-support-probe`; ordinary tests use fakes and never set its explicit
 `DAR_RUN_FASTMAIL_SUPPORT_PROBE=1` opt-in.
 
 `examples/fastmail/normalize_report` is the examples-owned terminal processor
-for a future distinct package revision. It removes only the known projection
-fields and returns the bounded processor envelope required by DAR. The
-accepted v4 package does not declare this processor. A new revision must be
-finalized through DAR's package authoring path and pass runtime acceptance
-before its Fastmail-specific DAR dispatch is removed. The accepted package
-requires DAR 0.2.1, which the current declared range `>=0.1.21,<0.2.0`
-excludes. Align the range and build a compatible local DAR wheel before that
-runtime gate.
+declared by the accepted v5 and v6 successor packages. Those successors use
+DAR's generic model-pattern and semantic-MCP host bindings; the v6 accepted
+runtime receipt and offline evidence are recorded in
+`specs/fastmail-inbox-triage/validation.md`. The immutable v4 package retains
+its original DAR 0.2.1 requirement.
 
 ## Floorplan SVG workflow
 

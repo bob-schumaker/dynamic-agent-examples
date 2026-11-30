@@ -27,13 +27,13 @@ def command_module():
     return module
 
 
-def _inspection(*, package_id: str = "fastmail-inbox-triage-qwen") -> object:
+def _inspection(*, package_id: str = "fastmail-inbox-triage-qwen-v6") -> object:
     material = SimpleNamespace(
         digest="a" * 64,
         sources=(SimpleNamespace(role="weights", sha256="b" * 64),),
     )
     registration = SimpleNamespace(
-        workflow_id="fastmail-inbox-triage-qwen-v4",
+        workflow_id="fastmail-inbox-triage-qwen-v6",
         package_id=package_id,
         revision_digest="c" * 64,
         policy_digest="d" * 64,
@@ -50,7 +50,7 @@ def _inspection(*, package_id: str = "fastmail-inbox-triage-qwen") -> object:
         ),
     )
     profile = SimpleNamespace(
-        adapter_id="fastmail-triage-llama-cpp-adapter-v1",
+        adapter_id="dar-pattern:llama-cpp-single-gguf-v1",
     )
     return SimpleNamespace(registration=registration, policy=policy, profile=profile)
 
@@ -60,7 +60,7 @@ def _arguments(tmp_path: Path, receipt: Path) -> list[str]:
         "--state-root",
         str(tmp_path / "state"),
         "--workflow-id",
-        "fastmail-inbox-triage-qwen-v4",
+        "fastmail-inbox-triage-qwen-v6",
         "--target",
         "fastmail-primary",
         "--profile",
@@ -166,7 +166,7 @@ def test_command_runs_one_inspected_saved_workflow_and_writes_redacted_receipt(
 
     assert command_module.main(_arguments(tmp_path, receipt)) == 0
     assert len(calls) == 1
-    assert calls[0]["package_name"] == "fastmail-inbox-triage-qwen-v4"
+    assert calls[0]["package_name"] == "fastmail-inbox-triage-qwen-v6"
     assert calls[0]["prompt"] == "Triage the previous 24 hours of unread messages."
     assert calls[0]["workspace_files"] == ()
     assert calls[0]["dry_run"] is False
