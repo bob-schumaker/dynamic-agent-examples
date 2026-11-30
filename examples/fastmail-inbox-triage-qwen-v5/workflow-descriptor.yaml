@@ -1,0 +1,38 @@
+format_version: 1
+package_id: fastmail-inbox-triage-qwen-v5
+purpose: Produce a bounded read-only triage report for recent unread Fastmail messages.
+dar_runtime:
+  distribution: dynamic-agent-runner
+  required_version: 0.1.21
+model:
+  profile_requirement: local-general-model
+skills: []
+tools:
+  - id: search_email
+    kind: mcp
+    remote_tool_name: search_email
+    side_effect: read
+workspace:
+  accepted_input_types: [text/plain]
+  scratch_access: none
+input_contract:
+  mode: hybrid
+  structured_input_schema: null
+  additional_context_max_bytes: 8192
+  field_precedence: original_prompt
+task_invocation:
+  entrypoint: triage_inbox
+  allowed_tool_ids: [search_email]
+  max_total_tool_calls: 1
+  allowed_structured_input_fields: []
+  allowed_artifact_roles: []
+  terminal_output_schema_ref: final_answer
+output:
+  schema_ref: final_answer
+  processors:
+    - asset_path: tools/normalize_report
+      asset_digest: e86afbf1c2567c6a745559a4dc092abb75329dc81297cc3768bfdf50b9180e6e
+      max_output_bytes: 65536
+      timeout_seconds: 3
+limits:
+  max_steps: 2
