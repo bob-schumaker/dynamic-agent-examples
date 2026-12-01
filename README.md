@@ -1,5 +1,7 @@
 # Dynamic Agent Examples
 
+Source repository: [bob-schumaker/dynamic-agent-examples](https://github.com/bob-schumaker/dynamic-agent-examples).
+
 Task-specific workflows and experiments built on Dynamic Agent Runner. Examples
 may use the optional `dynamic-agent-adapters` extra for reusable model/provider
 integrations. DAR owns execution policy, material verification, limits, and
