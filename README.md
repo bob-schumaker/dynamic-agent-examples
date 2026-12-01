@@ -36,9 +36,13 @@ services.
 This package follows semantic versioning. Adapter integrations are an optional
 extra and examples declare their supported DAR/adapter ranges.
 
-CI checks the wheel against the active DAR `develop` and adapters `main`
-branches while those APIs are in flux. Package metadata retains version
-ranges. To attach a release wheel, push a `v<version>` tag matching
+CI builds validation wheels from DAR `develop` and adapters `main`, installs
+them beside the examples wheel, and runs the suite against those distributions
+while the APIs are in flux. This is development-source evidence, not a
+released-version compatibility claim. The examples' minimum DAR version is
+still under cross-repository reconciliation because no checked release tag
+contains every imported host contract. Declared-index verification remains
+under T005b-index. To attach a release wheel, push a `v<version>` tag matching
 `pyproject.toml` after the CI matrix passes.
 
 ## Fastmail inbox triage
