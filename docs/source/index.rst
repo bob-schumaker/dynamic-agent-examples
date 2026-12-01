@@ -8,11 +8,10 @@ verification, generation limits, and host lifecycle.
 Compatibility
 -------------
 
-Package version 0.1.0 currently declares DAR >=0.1.21,<0.2.0, but that lower
-bound is unverified: the 0.1.21 source tag lacks host modules imported by
-examples. Cross-repository version reconciliation must set the first released
-DAR version containing those contracts. Python support is >=3.13,<3.14.1 or
->3.14.1,<3.15. Tests use fake model and provider boundaries.
+Package version 0.1.0 requires DAR >=0.3.0,<0.4.0; DAR 0.3.0 is the next minor
+release after 0.2.1 and includes the generic host contracts used by examples.
+Python support is >=3.13,<3.14.1 or >3.14.1,<3.15. Tests use fake model and
+provider boundaries. Declared-index verification remains under T005b-index.
 
 Development
 -----------
