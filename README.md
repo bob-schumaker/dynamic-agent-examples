@@ -30,23 +30,21 @@ declared Sphinx dependency.
 
 ## Compatibility and releases
 
-Version 0.1.0 requires DAR `>=0.3.0,<0.4.0`; DAR 0.3.0 is the next minor
-release after 0.2.1 and includes the generic host contracts used by examples.
-The optional adapters extra targets `dynamic-agent-adapters >=0.1.0,<0.2.0`.
+Version 0.1.0 pins DAR 0.3.0 at commit
+`5d262b61d9825965a79c0eaabf0d08cac00b35b4`. The optional `adapters` extra pins
+`dynamic-agent-adapters` 0.1.0 at commit
+`13b39739829f21c8169ba7033c82b3747c0f7398`. Both dependencies use their
+canonical GitHub repositories, and `poetry.lock` records the same revisions.
 CI checks Python 3.13 and 3.14. Ordinary tests use fake model/provider
-boundaries and never call live services. Declared-index verification remains
-under T005b-index.
+boundaries and never call live services.
 
-This package follows semantic versioning. Adapter integrations are an optional
-extra and examples declare their supported DAR/adapter ranges.
+This package follows semantic versioning. Adapter integrations are optional and
+use the pinned source in the `adapters` extra.
 
-CI builds validation wheels from DAR `develop` and adapters `main`, installs
-them beside the examples wheel, and runs the suite against those distributions
-while the APIs are in flux. This is development-source evidence, not a
-released-version compatibility claim. The examples' minimum DAR version is
-still under cross-repository reconciliation because no checked release tag
-contains every imported host contract. Declared-index verification remains
-under T005b-index. To attach a release wheel, push a `v<version>` tag matching
+CI builds validation wheels from the same pinned commits used by package
+metadata, installs them beside the examples wheel, and runs the suite against
+those distributions. The GitHub-source lock and clean-install check is complete
+under T005b-git. To attach a release wheel, push a `v<version>` tag matching
 `pyproject.toml` after the CI matrix passes.
 
 ## Fastmail inbox triage
