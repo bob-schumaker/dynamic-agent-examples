@@ -8,8 +8,11 @@ verification, generation limits, and host lifecycle.
 Compatibility
 -------------
 
-Package version 0.1.0 supports DAR >=0.1.21,<0.2.0 and Python
->=3.13,<3.14.1 or >3.14.1,<3.15. Tests use fake model and provider boundaries.
+Package version 0.1.0 currently declares DAR >=0.1.21,<0.2.0, but that lower
+bound is unverified: the 0.1.21 source tag lacks host modules imported by
+examples. Cross-repository version reconciliation must set the first released
+DAR version containing those contracts. Python support is >=3.13,<3.14.1 or
+>3.14.1,<3.15. Tests use fake model and provider boundaries.
 
 Development
 -----------
@@ -37,5 +40,6 @@ The accepted v4 workflow package is preserved under
 support probe, and report processor live in the examples package. The
 ``fastmail-support-probe`` command is explicitly opt-in; fake-only tests do
 not open a model or MCP connection. The accepted v4 package requires DAR 0.2.1.
-A distinct package revision must be finalized and verified before its
-Fastmail-specific dispatch is removed from DAR.
+The generic v5/v6 successors use DAR's declared model and semantic-MCP
+bindings; the v6 host-runtime receipt and completion of DAR-specific dispatch
+removal are recorded in the Fastmail validation corpus.

@@ -28,7 +28,10 @@ declared Sphinx dependency.
 
 ## Compatibility and releases
 
-Version 0.1.0 targets DAR `>=0.1.21,<0.2.0`; the optional adapters extra
+Version 0.1.0 currently declares DAR `>=0.1.21,<0.2.0`; that lower bound is
+not verified because the 0.1.21 source tag lacks host modules imported by
+examples. Cross-repository version reconciliation must set the first released
+DAR version that includes those public contracts. The optional adapters extra
 targets `dynamic-agent-adapters >=0.1.0,<0.2.0`. CI checks Python 3.13 and
 3.14. Ordinary tests use fake model/provider boundaries and never call live
 services.
